@@ -1,8 +1,8 @@
 # eplus
 
-> Fast, light, open-source chat UI with bring-your-own API keys for Ollama, OpenRouter, OpenAI, Anthropic, Mistral and Groq.
+> Fast, light chat UI with bring-your-own API keys for Ollama, OpenRouter, OpenAI, Anthropic, Mistral and Groq.
 
-eplus is an open-source repository by nirholas, part of the three.ws ecosystem.
+eplus is a repository by nirholas, part of the three.ws ecosystem. The source is public; the LICENSE reserves all rights.
 
 ## Docs
 

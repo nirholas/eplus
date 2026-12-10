@@ -64,6 +64,30 @@ describe('static client', () => {
 		assert.ok((await res.json()).name);
 	});
 
+	test('serves crawler files as text, not the single-page-app fallback', async () => {
+		const expected = {
+			'/robots.txt': /User-agent: \*\nAllow: \//,
+			'/sitemap.xml': /<loc>https:\/\/eplus\.nirholas\.workers\.dev\/<\/loc>/,
+			'/llms.txt': /^# eplus/,
+			'/.well-known/security.txt': /^Contact: /,
+		};
+		for (const [path, pattern] of Object.entries(expected)) {
+			const res = await get(path);
+			assert.equal(res.status, 200, path);
+			assert.doesNotMatch(res.headers.get('Content-Type') ?? '', /html/, path);
+			assert.match(await res.text(), pattern, path);
+		}
+	});
+
+	test('the page head carries a canonical link, description and structured data', async () => {
+		const html = await (await get('/')).text();
+		assert.match(html, /<link rel="canonical" href="https:\/\/eplus\.nirholas\.workers\.dev\/" \/>/);
+		assert.match(html, /<meta name="description" content="eplus is a fast, light chat UI/);
+		assert.match(html, /<meta property="og:image" content="https:\/\/eplus\.nirholas\.workers\.dev\/macos\/icon\.png"/);
+		const ld = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)?.[1];
+		assert.equal(JSON.parse(ld)['@type'], 'SoftwareApplication');
+	});
+
 	test('answers CORS preflight on the APIs', async () => {
 		const res = await worker.fetch('http://eplus.test/api/sync/get-items', {
 			method: 'OPTIONS',

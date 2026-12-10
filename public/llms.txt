@@ -1,0 +1,16 @@
+# eplus
+
+> eplus is a fast, light chat UI for Ollama, OpenRouter, OpenAI, Anthropic, Mistral and Groq. You bring your own API keys; they stay in your browser and requests go straight from the browser to the provider.
+
+## Use it
+
+- [Hosted app](https://eplus.nirholas.workers.dev/): no install and no account.
+- Chats and keys are stored locally. Sync across devices is opt-in and end-to-end encrypted (AES-256-GCM, key derived from your password).
+- Sharing is opt-in per conversation: short conversations are encoded in the link, longer ones are stored in Workers KV behind a 12-character id.
+- Optional local tool server (Go) lets models call functions you write. See the README.
+
+## Docs
+
+- [README](https://github.com/nirholas/eplus/blob/HEAD/README.md): features, privacy, self-hosting, sync and share API
+- [Security policy](https://github.com/nirholas/eplus/blob/HEAD/SECURITY.md): what the hosted instance stores
+- [Source](https://github.com/nirholas/eplus): all rights reserved, see the LICENSE file

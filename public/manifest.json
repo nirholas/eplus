@@ -5,7 +5,7 @@
 	"display": "standalone",
 	"background_color": "#ffffff",
 	"theme_color": "#ffffff",
-	"description": "A simple, lightweight, and open LLM playground.",
+	"description": "A fast, light chat UI with bring-your-own API keys for Ollama, OpenRouter, OpenAI, Anthropic, Mistral and Groq.",
 	"icons": [
 		{
 			"src": "macos/icon.png",

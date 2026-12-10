@@ -2,6 +2,11 @@
 	"license": "SEE LICENSE IN LICENSE",
 	"name": "eplus",
 	"private": true,
+	"description": "A fast, light chat UI with bring-your-own API keys for Ollama, OpenRouter, OpenAI, Anthropic, Mistral and Groq. Keys stay in the browser; optional end-to-end encrypted sync and sharing on Cloudflare Workers.",
+	"keywords": ["chat-ui", "llm", "chatbot", "svelte", "ollama", "openrouter", "openai", "anthropic", "groq", "mistral", "cloudflare-workers", "bring-your-own-key"],
+	"homepage": "https://eplus.nirholas.workers.dev",
+	"repository": { "type": "git", "url": "git+https://github.com/nirholas/eplus.git" },
+	"bugs": { "url": "https://github.com/nirholas/eplus/issues" },
 	"version": "0.0.0",
 	"type": "module",
 	"scripts": {

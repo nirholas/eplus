@@ -1,70 +1,54 @@
 # eplus
 
-<!-- three.ws:badges -->
-[![GitHub stars](https://img.shields.io/github/stars/nirholas/eplus?style=flat&logo=github)](https://github.com/nirholas/eplus/stargazers) [![Last commit](https://img.shields.io/github/last-commit/nirholas/eplus?style=flat)](https://github.com/nirholas/eplus/commits) [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen?style=flat)](https://github.com/nirholas/eplus/pulls) [![AI agent friendly](https://img.shields.io/badge/AI%20agents-AGENTS.md%20%2B%20llms.txt-6d5dfc?style=flat)](https://github.com/nirholas/eplus/blob/HEAD/AGENTS.md)
-<!-- /three.ws:badges -->
+eplus is a fast, light chat UI for Ollama, OpenRouter, OpenAI, Anthropic, Mistral and Groq. You bring your own API keys, they stay in your browser, and requests go straight from the browser to the provider.
 
+**Use it now: https://eplus.nirholas.workers.dev** (no install, no account)
 
-### A fast, light, open chat UI
+The source is public but not open source: the [LICENSE](LICENSE) reserves all rights, so ask the owner before reusing the code.
 
-**Use it now: https://eplus.nirholas.workers.dev** (no install, no account; your keys never leave your browser)
+## Quick start
 
-### Key features:
+Open https://eplus.nirholas.workers.dev, open Settings, paste an API key for any provider (or point it at a local Ollama), pick a model and chat. To run the client yourself:
 
-- 🔌 Multiple providers, plug in your API keys (stored entirely locally) and you're good to go
+```bash
+git clone https://github.com/nirholas/eplus && cd eplus
+npm ci && npm run dev      # http://localhost:5173
+```
 
-  - Local models (through Ollama)
-  - OpenRouter (which lets you use ALL models across many providers: OpenAI, Anthropic, OSS, 50+ others)
-  - OpenAI
-  - Anthropic
-  - Mistral
-  - Groq
+## Features
 
-- 🛠️ Tool use
-  - Check out `server/toolfns/toolfns.go`. You only need to write functions. The function comment is the description the model receives, so it knows what to use. Click the `Sync` button in the web UI to refresh your tools.
-- 🖼️ Multimodal input: upload, paste, or share links to images
-- 🎨 Image generation using DALL-E 3
-- 📝 Multi-shot prompting. Also edit, delete, regenerate messages, whatever. The world is your oyster
-- ⚡ Pre-filled responses (where supported by provider)
-- 🌐 Support for all available models across all providers
-- 🔄 Change model mid-conversation
-- 🔐 Sync chats and keys across devices, end-to-end encrypted. Use the hosted instance or deploy your own.
-- 🔗 Conversation sharing. Short conversations are encoded entirely in the link. Longer ones are stored on the instance you deploy (Cloudflare KV on the hosted one) so the link stays short. Nothing is shared unless you click Share.
-- 🌿 Branching conversation history (like the left-right ChatGPT arrows that you can click to go back to a previous response)
+- Providers: Ollama (local), OpenRouter (which exposes models from many providers), OpenAI, Anthropic, Mistral and Groq. Keys are stored locally in your browser.
+- Tool use: write plain Go functions in `server/toolfns/toolfns.go`. The function comment is the description the model receives, so it knows when to call it. Use "Sync tools from server" in Settings, Tool calling, to refresh them.
+- Multimodal input: upload, paste or share links to images.
+- Image generation with DALL-E 3 (OpenAI).
+- Multi-shot prompting, plus edit, delete and regenerate on any message.
+- Pre-filled responses, where the provider supports them.
+- Change model mid-conversation.
+- Branching conversation history: step back to a previous response with the left and right arrows.
+- Opt-in sync of chats and keys across devices, end-to-end encrypted. Use the hosted instance or deploy your own.
+- Opt-in conversation sharing. Short conversations are encoded entirely in the link. Longer ones are stored on the instance you deploy (Cloudflare KV on the hosted one) so the link stays short. Nothing is shared unless you click Share.
 
-### Privacy:
+## Privacy
 
 - All your conversation history and keys are stored locally, in your browser, on your device.
 - Requests to model providers go straight from your browser to the provider. No eplus server sits in between.
 - Sync is opt-in. It only runs once you set a sync token and password in Settings. Conversations, messages and keys are encrypted in your browser (AES-256-GCM, key derived from the password) before upload, so the sync server only holds ciphertext plus the ids and deletion markers it needs to merge devices. The password never leaves your device.
 - Sharing is opt-in, per conversation.
 
-## How to install?
+## Tool server (optional)
 
-If you don't want to use tools, you don't need to install anything. Open the hosted instance at https://eplus.nirholas.workers.dev
+Tools need a small local server, because a browser tab cannot run your functions. The hosted app works without it. There is no prebuilt binary yet (the v0.1.0 release has no attached files), so build it from source. It needs Go:
 
-If you want to use tools, proceed below.
-
-## Single binary:
-
-The eplus tool server is available prebuilt as a single binary. [Download prebuilt package from the releases page.](https://github.com/nirholas/eplus/releases)
-
-Download the binary for your platform, then run it, which will start the tool server:
-
-```
-./eplus-darwin-amd64
-Tool server running at http://localhost:8081
+```bash
+cd server && go generate ./... && go build && ./server -password foobar
+# Tool server running at http://localhost:8081
 ```
 
-Go back to https://eplus.nirholas.workers.dev, head over to Settings -> Tool calling, and click the "Refresh tools" button. You should be good to go!
+In the web UI, open Settings, Tool calling, enter `http://localhost:8081` and the password you chose, then click "Sync tools from server".
 
-### Building client and server locally:
+## Run the client with the sync and share APIs
 
-1. Clone the repository
-2. Install and start the client: `npm i && npm run dev`. The client will be accessible at http://localhost:5173
-3. Install and start the server: `cd server && go generate ./... && go build && ./server -password foobar`. The server will be accessible at http://localhost:8081. You can plug this into the server address in the chat UI along with the password you selected.
-
-To run the client together with the sync and share APIs exactly as they run in production, use `npm run dev:worker` instead of step 2. It builds the client and serves everything from a local Cloudflare Worker at http://localhost:8787, with local Durable Object and KV storage.
+`npm run dev` serves only the client. To run it together with the sync and share APIs exactly as they run in production, use `npm run dev:worker`. It builds the client and serves everything from a local Cloudflare Worker at http://localhost:8787, with local Durable Object and KV storage.
 
 ## Deploying to Cloudflare
 
@@ -116,6 +100,44 @@ All endpoints accept cross-origin requests. Every sync request is a JSON `POST` 
 | `POST /api/share` | The encoded conversation as plain text (up to 5 MiB) | `201 { "id": "..." }`. Open it as `/?sl=<id>`. |
 | `GET /api/share/<id>` | | The encoded conversation, cached as immutable. |
 | `GET /health` | | `OK` |
+
+## FAQ
+
+### What is eplus?
+
+A browser chat UI for large language models. It talks to Ollama, OpenRouter, OpenAI, Anthropic, Mistral and Groq with API keys you supply, and keeps your chats and keys in your browser.
+
+### Is eplus free, and do I need an account?
+
+The hosted app at https://eplus.nirholas.workers.dev needs no account and no install. You pay your model providers directly for whatever API usage your keys incur. Ollama runs locally.
+
+### Where are my API keys stored?
+
+In your browser, on your device. Requests go from the browser straight to the provider, so no eplus server sees them. If you turn on sync, keys are uploaded only after being encrypted in the browser with AES-256-GCM under a key derived from your sync password.
+
+### Can I use local models?
+
+Yes. eplus probes Ollama at `http://localhost:11434` and lists its models.
+
+### How does sync between devices work?
+
+Set the same sync token and password in Settings on each device. Conversations, messages and keys are encrypted in the browser before upload, and the server stores only ciphertext plus ids and deletion markers. Anyone who learns your token can read or overwrite that ciphertext, so treat the token like a username and the password like a key. See [SECURITY.md](SECURITY.md).
+
+### How do conversation links work?
+
+Share creates a link. A short conversation is encoded entirely in the link. A longer one (up to 5 MiB) is stored in Workers KV under a random 12-character id and opened with `/?sl=<id>`. Shared conversations are not encrypted, and anyone with the link can read them.
+
+### Can I add my own tools?
+
+Yes. Add a Go function to `server/toolfns/toolfns.go`, run the tool server and sync tools from Settings. The function comment becomes the tool description the model sees. See [Tool server](#tool-server-optional).
+
+### Can I self-host it?
+
+Yes. The client, sync API and share API run as one Cloudflare Worker. See [Deploying to Cloudflare](#deploying-to-cloudflare). The standalone Go sync server in `sync/` speaks the same protocol, so you can also point Settings, Sync at your own server.
+
+### Is it open source?
+
+No. The source is public on GitHub, but the [LICENSE](LICENSE) reserves all rights.
 
 ## Star History
 
