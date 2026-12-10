@@ -1,7 +1,10 @@
+import { mount } from 'svelte';
 import './app.pcss';
 import App from './App.svelte';
 
-const app = new App({
+// Svelte 5 components are functions, not classes: `new App()` runs outside an
+// effect root and fails with effect_orphan, leaving a blank page.
+const app = mount(App, {
 	target: document.getElementById('app'),
 });
 
