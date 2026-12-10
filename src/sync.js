@@ -1,7 +1,8 @@
 import { getAPIKeysAsObject, setAPIKeysFromObject, syncServer } from './stores.js';
 import { get } from 'svelte/store';
+import { hostedOrigin } from './hosted.js';
 
-export const eplusHostedAddress = 'https://sync.eplus.chat';
+export const eplusHostedAddress = hostedOrigin;
 
 // Encryption state
 let encryptionKey = null;

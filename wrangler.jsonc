@@ -1,0 +1,31 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "eplus",
+	"main": "worker/index.js",
+	"compatibility_date": "2026-11-01",
+	"workers_dev": true,
+	"preview_urls": false,
+	"observability": { "enabled": true },
+
+	// The Vite build. Asset requests never invoke the Worker; only the paths in
+	// run_worker_first do (/peace.mp4 so it can answer byte ranges). Unknown
+	// paths fall back to index.html.
+	"assets": {
+		"directory": "./dist",
+		"binding": "ASSETS",
+		"not_found_handling": "single-page-application",
+		"run_worker_first": ["/api/*", "/health", "/peace.mp4"]
+	},
+
+	"durable_objects": {
+		"bindings": [{ "name": "SYNC_STORE", "class_name": "SyncStore" }]
+	},
+	"migrations": [{ "tag": "v1", "new_sqlite_classes": ["SyncStore"] }],
+
+	"kv_namespaces": [{ "binding": "SHARES", "id": "25f0f988413e4cd58a7a5f8a86ca251a" }],
+
+	"ratelimits": [
+		{ "name": "SYNC_READ_LIMITER", "namespace_id": "1001", "simple": { "limit": 60, "period": 60 } },
+		{ "name": "SHARE_WRITE_LIMITER", "namespace_id": "1002", "simple": { "limit": 10, "period": 60 } }
+	]
+}

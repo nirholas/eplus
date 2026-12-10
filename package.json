@@ -7,7 +7,10 @@
 	"scripts": {
 		"dev": "vite",
 		"build": "vite build",
-		"preview": "vite preview"
+		"preview": "vite preview",
+		"dev:worker": "vite build && wrangler dev",
+		"deploy": "vite build && wrangler deploy",
+		"test": "vite build && node --test 'tests/**/*.test.js'"
 	},
 	"devDependencies": {
 		"@sveltejs/vite-plugin-svelte": "^7.3.1",
@@ -22,7 +25,8 @@
 		"svelte": "^5.55.7",
 		"tailwindcss": "^3.3.6",
 		"vite": "^8.3.5",
-		"vite-plugin-compression": "^0.5.1"
+		"vite-plugin-compression": "^0.5.1",
+		"wrangler": "^4.172.1"
 	},
 	"dependencies": {
 		"github-slugger": "^2.0.0",

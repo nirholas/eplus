@@ -11,6 +11,7 @@
 	import { persisted } from './localstorage.js';
 	import { getRelativeDate } from './date.js';
 	import { compressAndEncode, decodeAndDecompress } from './share.js';
+	import { hostedOrigin } from './hosted.js';
 	import {
 		formatModelName,
 		providers,
@@ -883,22 +884,28 @@
 				models: convo.models,
 				messages: convo.messages,
 			});
-			const share = `${window.location.protocol}//${window.location.host}/?s=${encoded}`;
-			if (share.length > 200) {
-				const data = new FormData();
-				data.append('pwd', 'muie_webshiti');
-				data.append('f:1', new Blob([encoded], { type: 'text/plain' }), 'content.txt');
-				const response = await fetch(`https://eplus.kilonova.ro`, {
+			const base = `${window.location.protocol}//${window.location.host}/`;
+			const share = `${base}?s=${encoded}`;
+			if (share.length <= 200) {
+				resolve(share);
+				return;
+			}
+			// Long conversations get a short link from the hosted share API. If it
+			// cannot be reached, the self-contained ?s= link still works, so copy that.
+			try {
+				const response = await fetch(`${hostedOrigin}/api/share`, {
 					method: 'POST',
-					body: data,
+					headers: { 'Content-Type': 'text/plain' },
+					body: encoded,
 				});
-
-				const shortenedLink = await response.text();
-				resolve(
-					`${window.location.protocol}//${window.location.host}/?sl=${shortenedLink.split('/').reverse()[1]}`
-				);
-			} else {
-				resolve(`${window.location.protocol}//${window.location.host}/?s=${encoded}`);
+				if (!response.ok) {
+					throw new Error(`${response.status} ${await response.text()}`);
+				}
+				const { id } = await response.json();
+				resolve(`${base}?sl=${id}`);
+			} catch (err) {
+				console.error('Short link unavailable, copying the full share link instead:', err);
+				resolve(share);
 			}
 		});
 
@@ -918,7 +925,11 @@
 		if (params.has('s')) {
 			share = params.get('s');
 		} else if (params.has('sl')) {
-			const response = await fetch(`https://eplus.kilonova.ro/p/${params.get('sl')}/`);
+			const response = await fetch(`${hostedOrigin}/api/share/${encodeURIComponent(params.get('sl'))}`);
+			if (!response.ok) {
+				console.error(`Shared conversation could not be loaded: ${response.status} ${await response.text()}`);
+				return false;
+			}
 			share = await response.text();
 		}
 		if (!share) {

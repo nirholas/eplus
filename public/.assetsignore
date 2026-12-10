@@ -1,0 +1,4 @@
+# Files in dist/ that wrangler must not upload as static assets.
+# Cloudflare compresses responses itself, so the .gz copies from vite-plugin-compression are not needed.
+*.gz
+convert-favicon-to-mac-icon.sh

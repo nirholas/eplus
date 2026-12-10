@@ -1,4 +1,5 @@
 import { get } from 'svelte/store';
+import { hostedOrigin } from './hosted.js';
 import {
 	openaiAPIKey,
 	groqAPIKey,
@@ -321,7 +322,7 @@ export function headersForFetch(provider, model) {
 		'Content-Type': 'application/json',
 		...(provider.name === 'OpenRouter'
 			? {
-					'HTTP-Referer': 'https://eplus.chat',
+					'HTTP-Referer': hostedOrigin,
 					'X-Title': 'eplus',
 				}
 			: {}),

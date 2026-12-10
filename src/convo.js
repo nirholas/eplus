@@ -1,6 +1,7 @@
 import { get } from 'svelte/store';
 import { controller, params, toolSchema } from './stores.js';
 import { headersForFetch, providers } from './providers.js';
+import { hostedOrigin } from './hosted.js';
 
 export async function complete(convo, onupdate, onabort) {
 	controller.set(new AbortController());
@@ -560,8 +561,8 @@ export async function generateImage(convo, { oncomplete }) {
 		method: 'POST',
 		headers: {
 			Authorization: `Bearer ${provider.apiKeyFn()}`,
-			'HTTP-Referer': 'https://eplusinous.chat',
-			'X-Title': 'eplusinous',
+			'HTTP-Referer': hostedOrigin,
+			'X-Title': 'eplus',
 			'Content-Type': 'application/json',
 		},
 		body: JSON.stringify({
