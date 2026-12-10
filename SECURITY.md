@@ -10,7 +10,13 @@ You will get an acknowledgement within 3 business days and a status update withi
 
 ## Scope
 
-In scope: this repository's code and its documented configuration. Out of scope: third-party services it talks to, and findings that need a compromised machine or a leaked key.
+In scope: this repository's code and its documented configuration, and the hosted instance at https://eplus.nirholas.workers.dev (the Cloudflare Worker in `worker/`). Out of scope: third-party services it talks to (model providers, Cloudflare itself), denial of service by volume, and findings that need a compromised machine or a leaked key.
+
+## How the hosted instance handles data
+
+- API keys and chat history live in your browser. Model requests go from your browser straight to the provider.
+- Sync uploads conversations, messages and API keys only after you set a sync token and password. Each item is encrypted in the browser with AES-256-GCM under a key derived from the password (PBKDF2-SHA-256, 100,000 iterations). The server stores the ciphertext plus item ids and deletion markers, keyed by the sync token, in a Durable Object per token. Anyone who learns your token can read or overwrite that ciphertext, so treat the token like a username and the password like a key.
+- Shared conversations are not encrypted. A short conversation is encoded in the link itself; a longer one is stored in Workers KV under a random 12-character id, and anyone with the link can read it. Only share what you are willing to publish.
 
 ## Supported versions
 

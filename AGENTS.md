@@ -6,20 +6,21 @@ Operating notes for AI coding agents (Claude Code, Codex, Cursor, Copilot and ot
 
 See `README.md` for the project description.
 
-- Homepage: https://nirholas.github.io/eplus/
+- Homepage (hosted instance): https://eplus.nirholas.workers.dev
 - Source: https://github.com/nirholas/eplus
 - Primary language: Svelte
 - License: Other (see the LICENSE file)
 
 ## Repository layout
 
-- `public/`
-- `server/`
-- `src/`
-- `sync/`
-- `README.md`
-- `LICENSE`
-- `package.json`
+- `src/`: the Svelte 5 client. `src/main.js` mounts `App.svelte`; `src/hosted.js` holds the hosted origin used for sync, sharing and provider referer headers.
+- `public/`: static files copied into the build. `public/.assetsignore` keeps build by-products out of the Cloudflare upload.
+- `worker/`: the Cloudflare Worker that serves production. `index.js` routes requests, `sync-store.js` is the sync Durable Object (a port of `sync/sync.go`), `ranges.js` serves video byte ranges.
+- `wrangler.jsonc`: Worker configuration (static assets, Durable Object, KV namespace, rate limits).
+- `tests/`: `worker.test.js` runs the real Worker in workerd with `node:test`.
+- `server/`: the Go tool server (runs locally on port 8081).
+- `sync/`: the standalone Go sync server, same protocol as `/api/sync/*`.
+- `vite.config.js`: client build; also writes `dist/media-sizes.json` for byte-range responses.
 
 ## Setup
 
@@ -31,10 +32,23 @@ npm install
 
 | Task | Command |
 |---|---|
-| dev | `npm run dev` |
+| dev (client only, Vite on :5173) | `npm run dev` |
+| dev (client plus Worker APIs, :8787) | `npm run dev:worker` |
 | build | `npm run build` |
+| test (builds, then runs the Worker suite) | `npm test` |
+| deploy to Cloudflare | `npm run deploy` |
+| tool server | `cd server && go generate ./... && go build && ./server -password <pw>` |
 
-Run the test and lint commands above before you consider a change finished. If a command fails on code you did not touch, say so in your report instead of silently skipping it.
+Run `npm test` before you consider a change finished. If a command fails on code you did not touch, say so in your report instead of silently skipping it.
+
+## Production
+
+The hosted instance is the Cloudflare Worker named `eplus` on the `nirholas` workers.dev subdomain. Deploys need `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` in the environment (or `npx wrangler login`). Things to keep in mind:
+
+- The sync protocol is shared by `worker/sync-store.js`, `sync/sync.go` and `src/sync.js`. Change all three together, and extend `tests/worker.test.js`.
+- Workers static assets cap single files at 25 MiB and do not answer Range requests. Large media goes through `worker/ranges.js` and must be listed in `run_worker_first`.
+- The IndexedDB database is named `eplusinous`. Do not rename it: that would orphan every user's local history.
+- The client probes `http://localhost:8081` (tool server) and `http://localhost:11434` (Ollama) on startup by design; failed connections there are expected when neither is running.
 
 ## Conventions
 

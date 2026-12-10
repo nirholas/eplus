@@ -9,6 +9,8 @@ eplus is an open-source repository by nirholas, part of the three.ws ecosystem.
 - [README](https://github.com/nirholas/eplus/blob/HEAD/README.md): install, usage and reference
 - [How to install?](https://github.com/nirholas/eplus/blob/HEAD/README.md#how-to-install)
 - [Single binary:](https://github.com/nirholas/eplus/blob/HEAD/README.md#single-binary)
+- [Deploying to Cloudflare](https://github.com/nirholas/eplus/blob/HEAD/README.md#deploying-to-cloudflare): one Worker with Durable Objects sync and KV sharing
+- [API reference](https://github.com/nirholas/eplus/blob/HEAD/README.md#api-reference): the sync and share endpoints
 - [AGENTS.md](https://github.com/nirholas/eplus/blob/HEAD/AGENTS.md): guidance for coding agents
 - [Full text for LLMs](https://github.com/nirholas/eplus/blob/HEAD/llms-full.txt): the README inlined
 
@@ -17,6 +19,6 @@ eplus is an open-source repository by nirholas, part of the three.ws ecosystem.
 - [Source](https://github.com/nirholas/eplus)
 - [Issues](https://github.com/nirholas/eplus/issues)
 - [Discussions](https://github.com/nirholas/eplus/discussions)
-- [Homepage](https://nirholas.github.io/eplus/)
+- [Hosted instance](https://eplus.nirholas.workers.dev)
 - [three.ws](https://three.ws): the platform this is part of
 - [All repositories by nirholas](https://github.com/nirholas/nirholas#readme)

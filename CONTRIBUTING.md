@@ -15,7 +15,18 @@ Thanks for helping. Small, focused changes land fastest.
 git clone https://github.com/nirholas/eplus.git
 cd eplus
 npm install
+npm run dev        # client at http://localhost:5173
 ```
+
+To work on the sync or share APIs, run `npm run dev:worker`: it builds the client and serves it with the Worker in `worker/` at http://localhost:8787, using local storage instead of Cloudflare's.
+
+Before opening a pull request, run:
+
+```bash
+npm test
+```
+
+It builds the client and runs `tests/worker.test.js` against the real Worker in workerd. If you change the sync protocol, change `worker/sync-store.js`, `sync/sync.go` and `src/sync.js` together and add a test.
 
 ## Pull requests
 

@@ -6,6 +6,8 @@
 
 ### A fast, light, open chat UI
 
+**Use it now: https://eplus.nirholas.workers.dev** (no install, no account; your keys never leave your browser)
+
 ### Key features:
 
 - 🔌 Multiple providers, plug in your API keys (stored entirely locally) and you're good to go
@@ -25,17 +27,20 @@
 - ⚡ Pre-filled responses (where supported by provider)
 - 🌐 Support for all available models across all providers
 - 🔄 Change model mid-conversation
-- 🔐 Sync chats and keys across devices, end-to-end encrypted. Self-hosted, or use our hosted instance.
-- 🔗 Conversation sharing (if you choose to share, your conversation has to be stored on an external server for the share link to be made available. Self-hosted share options coming soon. No, I will not view any of your stuff.)
+- 🔐 Sync chats and keys across devices, end-to-end encrypted. Use the hosted instance or deploy your own.
+- 🔗 Conversation sharing. Short conversations are encoded entirely in the link. Longer ones are stored on the instance you deploy (Cloudflare KV on the hosted one) so the link stays short. Nothing is shared unless you click Share.
 - 🌿 Branching conversation history (like the left-right ChatGPT arrows that you can click to go back to a previous response)
 
 ### Privacy:
 
-- Completely private and transparent. All your conversation history and keys are stored entirely locally, and kept only in your browser, on your device.
+- All your conversation history and keys are stored locally, in your browser, on your device.
+- Requests to model providers go straight from your browser to the provider. No eplus server sits in between.
+- Sync is opt-in. It only runs once you set a sync token and password in Settings. Conversations, messages and keys are encrypted in your browser (AES-256-GCM, key derived from the password) before upload, so the sync server only holds ciphertext plus the ids and deletion markers it needs to merge devices. The password never leaves your device.
+- Sharing is opt-in, per conversation.
 
 ## How to install?
 
-If you don't want to use tools, you don't need to install anything. A hosted instance is available at: https://eplus.chat
+If you don't want to use tools, you don't need to install anything. Open the hosted instance at https://eplus.nirholas.workers.dev
 
 If you want to use tools, proceed below.
 
@@ -50,13 +55,66 @@ Download the binary for your platform, then run it, which will start the tool se
 Tool server running at http://localhost:8081
 ```
 
-Go back to https://eplus.chat, head over to Settings -> Tool calling, and click the "Refresh tools" button. You should be good to go!
+Go back to https://eplus.nirholas.workers.dev, head over to Settings -> Tool calling, and click the "Refresh tools" button. You should be good to go!
 
 ### Building client and server locally:
 
 1. Clone the repository
 2. Install and start the client: `npm i && npm run dev`. The client will be accessible at http://localhost:5173
 3. Install and start the server: `cd server && go generate ./... && go build && ./server -password foobar`. The server will be accessible at http://localhost:8081. You can plug this into the server address in the chat UI along with the password you selected.
+
+To run the client together with the sync and share APIs exactly as they run in production, use `npm run dev:worker` instead of step 2. It builds the client and serves everything from a local Cloudflare Worker at http://localhost:8787, with local Durable Object and KV storage.
+
+## Deploying to Cloudflare
+
+The hosted instance is a single Cloudflare Worker (`wrangler.jsonc`, code in `worker/`):
+
+| Piece | Cloudflare product | What it does |
+|---|---|---|
+| The chat client | Workers static assets | Serves the Vite build from `dist/`, with single-page-app fallback. |
+| `/api/sync/*` | Durable Objects (SQLite) | Encrypted chat and key sync. One object per sync token, so each user's data is isolated and every write is atomic. A port of `sync/sync.go`. |
+| `/api/share` | Workers KV | Stores long shared conversations behind a 12-character id. |
+| Rate limits | Workers rate limiting | 60 sync reads and 10 new shares per minute per IP address. |
+
+To deploy your own:
+
+1. `npm ci`
+2. Authenticate wrangler: `npx wrangler login`, or export `CLOUDFLARE_API_TOKEN` (a token with Workers Scripts, Workers KV Storage and Durable Objects edit permissions) and `CLOUDFLARE_ACCOUNT_ID`.
+3. Create the share store and put its id in `wrangler.jsonc` under `kv_namespaces`:
+
+   ```
+   npx wrangler kv namespace create eplus-shares
+   ```
+
+4. Point the client at your deployment. The build defaults to the hosted origin; for your own Worker or custom domain set it at build time:
+
+   ```
+   VITE_HOSTED_ORIGIN=https://eplus.<your-subdomain>.workers.dev npm run deploy
+   ```
+
+   Without a custom origin, `npm run deploy` builds and deploys in one step.
+
+5. Check it: `curl https://<your-worker>/health` answers `OK`.
+
+`npm test` builds the client and runs `tests/worker.test.js` against the real Worker in workerd (the Cloudflare runtime), covering the static site, the full sync protocol, sharing, rate limits and video byte ranges.
+
+The standalone Go sync server in `sync/` speaks the same protocol, so a self-hosted sync server keeps working: set its address under Settings -> Sync.
+
+### API reference
+
+All endpoints accept cross-origin requests. Every sync request is a JSON `POST` whose body carries the sync `token`.
+
+| Endpoint | Body | Returns |
+|---|---|---|
+| `POST /api/sync/check-client-missing` | `token`, `conversationIds`, `messageIds` (what the client has) | Ids the client should fetch: unknown ones, modified ones and deletions. |
+| `POST /api/sync/get-items` | `token`, `conversationIds`, `messageIds` | The items (deleted ones as `{ id, deleted, deletedAt }`) and the stored `apiKeys`. |
+| `POST /api/sync/check-server-missing` | `token`, `conversationIds`, `messageIds` | Ids the server has never seen. |
+| `POST /api/sync/send-items` | `token`, `conversations`, `messages` (maps of id to item) | `{ "success": true }`. Deleted items are never brought back. |
+| `POST /api/sync/send-single-item` | `token` and one or more of `conversation`, `message`, `apiKeys` | `{ "success": true }`. An existing item is marked modified so other devices pick it up. |
+| `POST /api/sync/delete-single-item` | `token`, `conversationId` and/or `messageId` | `{ "success": true }`. Leaves a deletion marker that syncs to other devices. |
+| `POST /api/share` | The encoded conversation as plain text (up to 5 MiB) | `201 { "id": "..." }`. Open it as `/?sl=<id>`. |
+| `GET /api/share/<id>` | | The encoded conversation, cached as immutable. |
+| `GET /health` | | `OK` |
 
 ## Star History
 
