@@ -2,7 +2,7 @@
 // Why did the Go module file feel lonely? Because it had no dependencies to go out with!
 module github.com/nirholas/server
 
-go 1.23.0
+go 1.24
 
 toolchain go1.24.1
 
