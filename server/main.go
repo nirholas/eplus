@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"flag"
 	"fmt"
 	"io"
@@ -10,14 +11,14 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
-	"strings"
 	"syscall"
 
-	"github.com/byte-sat/eplus-tools/schema"
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
 	"github.com/go-chi/cors"
+	"github.com/nirholas/server/schema"
 	"github.com/nirholas/server/toolfns"
+	"github.com/nirholas/server/tools"
 )
 
 var (
@@ -118,9 +119,9 @@ func (tr *ToolHandler) InvokeTool(w http.ResponseWriter, r *http.Request) {
 	var err error
 	for _, group := range tr.Groups {
 		var out any
-		out, err = group.Repo.Invoke(nil, call.Name, call.Args)
+		out, err = group.Repo.Invoke(r.Context(), call.Name, call.Args)
 		if err != nil {
-			if strings.HasPrefix(err.Error(), "tool not found") {
+			if errors.Is(err, tools.ErrNotFound) {
 				continue
 			}
 			json.NewEncoder(w).Encode(map[string]any{

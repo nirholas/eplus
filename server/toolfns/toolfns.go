@@ -2,7 +2,7 @@ package toolfns
 
 import (
 	"fmt"
-	"github.com/byte-sat/eplus-tools/tools"
+	"github.com/nirholas/server/tools"
 	"log"
 	"os"
 	"os/exec"
@@ -31,7 +31,7 @@ type Group struct {
 }
 
 func NewGroup(name string, fns ...any) *Group {
-	repo, err := tools.New(nil, fns...)
+	repo, err := tools.New(fns...)
 	if err != nil {
 		log.Fatal(err)
 	}
