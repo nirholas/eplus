@@ -37,7 +37,7 @@
 		"github-slugger": "^2.0.0",
 		"katex": "^0.19.1",
 		"marked": "^18.4.1",
-		"pdfjs-dist": "^4.6.82",
+		"pdfjs-dist": "^6.5.438",
 		"uuid": "^14.0.3"
 	},
 	"overrides": {
